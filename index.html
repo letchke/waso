@@ -19,9 +19,10 @@
   h1 { font-size: 1.75rem; font-weight: 700; text-align: center; margin: 0 0 6px; }
   h1 { text-wrap: balance; line-height: 1.25; }
   .venue { color: var(--muted); text-align: center; margin: 0 0 22px; font-size: 0.95rem; }
-  .abstract { max-width: 760px; margin: 0 auto 22px; }
-  .abstract h2 { font-size: 1.1rem; font-weight: 700; text-align: center; margin: 0 0 6px; }
-  .abstract p { margin: 0; text-align: justify; hyphens: auto; }
+  .vizcap { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
+  .vizcap .plotnote { margin-bottom: 0; }
+  .abstract h2 { font-size: 1.3rem; font-weight: 700; text-align: center; margin: 0 0 6px; }
+  .abstract p { max-width: 760px; margin: 0 auto; text-align: justify; hyphens: auto; }
   .plotnote { max-width: 760px; margin: -14px auto 26px; font-size: 0.86rem; color: var(--muted); text-align: justify; }
   .plotnote b { color: var(--ink); }
   .lead { color: var(--muted); text-align: center; max-width: 760px; margin: 0 auto 18px; font-size: 0.92rem; }
@@ -195,6 +196,7 @@
   </div>
   <nav class="index strip" id="index" aria-label="Clips"></nav>
   <div id="scenes"></div>
+  <div class="vizcap" id="vizcap">
   <p class="lead">Each scene: drag the divider to compare WASO with plain lifting placed by WASO's poses (the only difference is the per-frame scale); moving cameras also show plain lifting without poses.</p>
   <div class="legend">
     <span><i class="ramp"></i> trail colour: time, start to now</span>
@@ -209,6 +211,7 @@
   Sintel, TUM) it is the median ratio of predicted to ground-truth depth over the static points; the fact boxes give its mean deviation from 1.0. DAVIS has no ground truth: there the plot uses WASO's own
   poses and static points, so it shows how much WASO corrects rather than an error. On ADT, DriveTrack, Sintel and TUM
   the lower plot and the green path compare WASO's camera with the ground-truth poses.</p>
+  </div>
 
   <figure class="teaser side">
     <a href="img/teaser.webp"><img src="img/teaser.webp" width="2095" height="831" alt="Left: a 3D reconstruction of an apartment with the camera path, the camera frusta of three frames, blue anchor points and orange query trajectories. Right: line plot of the depth scale relative to frame 0 over clip time. Alone, MoGe-3, OVGGT and CUT3R drift to about 1.08, 1.11 and 1.22 at the end of the clip; with WASO they end at about 1.04, 1.04 and 1.11, which reduces the mean drift by 54, 56 and 50 percent. The offline models pi-3 and VGGT-Omega stay near 1.02."></a>
@@ -217,7 +220,7 @@
     coloured by clip time. Right: depth scale per frame relative to frame 0 on static points, TAPVid-3D minival; the
     legend gives by how much WASO reduces the mean drift over the clip.</figcaption>
   </figure>
-  <section class="abstract" id="abstract"><h2>Abstract</h2><p>While recent years have shown the emergence of strong, offline 3D Tracking-Any-Point (TAP) methods, real-world applications such as robotics require causal, online estimation. Currently, the literature lacks a proper analysis of online 3D TAP performance. To close this gap, we perform a detailed evaluation to answer what it costs to track in 3D strictly online, using only frames up to the current one. Lifting an online 2D tracker with a monocular depth model serves as a natural causal baseline, and our oracle analysis on TAPVid-3D reveals that its error is dominated by depth. Specifically, we decompose depth error into a per-frame scale that drifts over the clip across all tested online depth models while remaining constant for offline ones. To resolve this, we propose a training-free, model-agnostic approach: World Anchored Scale Optimization (WASO). WASO tracks a sparse grid of anchor points alongside queries, registers them causally against a static map via PnP with RANSAC, and computes the median log-ratio between map and predicted depths to rescale each new frame. WASO raises the lifted baseline by up to 6 AJ points on TAPVid-3D minival, making a fully online system competitive with the best offline methods on both minival and full splits. Because it operates purely on scale, our registration also enhances video-depth consistency and camera pose estimation for the underlying depth models.</p></section>
+  <section class="panel abstract" id="abstract"><h2>Abstract</h2><p>While recent years have shown the emergence of strong, offline 3D Tracking-Any-Point (TAP) methods, real-world applications such as robotics require causal, online estimation. Currently, the literature lacks a proper analysis of online 3D TAP performance. To close this gap, we perform a detailed evaluation to answer what it costs to track in 3D strictly online, using only frames up to the current one. Lifting an online 2D tracker with a monocular depth model serves as a natural causal baseline, and our oracle analysis on TAPVid-3D reveals that its error is dominated by depth. Specifically, we decompose depth error into a per-frame scale that drifts over the clip across all tested online depth models while remaining constant for offline ones. To resolve this, we propose a training-free, model-agnostic approach: World Anchored Scale Optimization (WASO). WASO tracks a sparse grid of anchor points alongside queries, registers them causally against a static map via PnP with RANSAC, and computes the median log-ratio between map and predicted depths to rescale each new frame. WASO raises the lifted baseline by up to 6 AJ points on TAPVid-3D minival, making a fully online system competitive with the best offline methods on both minival and full splits. Because it operates purely on scale, our registration also enhances video-depth consistency and camera pose estimation for the underlying depth models.</p></section>
 
   <section class="panel" id="gains">
     <h2>What WASO gains</h2>
@@ -450,6 +453,7 @@ function show(i, fromUser) {
   cur = i;
   const {a, sec} = clips[i];
   sec.hidden = false; sec.open();
+  sec.appendChild(document.getElementById("vizcap"));  // the caption sits inside the shown clip's box
   clips.forEach((c, k) => c.a.setAttribute("aria-current", k === i));
   document.getElementById("clip-count").textContent = `${i + 1} / ${clips.length}`;
   nav.scrollTo({left: a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: fromUser ? "smooth" : "auto"});
