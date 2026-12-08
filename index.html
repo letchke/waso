@@ -136,6 +136,7 @@
   .side .cap { margin: 0; }
   .side .inner { margin-top: 0; }
   .teaser.side { max-width: 1080px; }
+  .abstract .teaser { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--panel-line); }
   @media (max-width: 760px) { .side, .side.narrow { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
   .seg { display: flex; justify-content: center; margin: 0 0 10px; }
   .seg button { font: 600 0.85rem/1 "Noto Sans", system-ui, sans-serif; color: var(--ink); background: var(--inner);
@@ -213,14 +214,15 @@
   the lower plot and the green path compare WASO's camera with the ground-truth poses.</p>
   </div>
 
-  <figure class="teaser side">
+  <section class="panel abstract" id="abstract">
+    <figure class="teaser side">
     <a href="img/teaser.webp"><img src="img/teaser.webp" width="2095" height="831" alt="Left: a 3D reconstruction of an apartment with the camera path, the camera frusta of three frames, blue anchor points and orange query trajectories. Right: line plot of the depth scale relative to frame 0 over clip time. Alone, MoGe-3, OVGGT and CUT3R drift to about 1.08, 1.11 and 1.22 at the end of the clip; with WASO they end at about 1.04, 1.04 and 1.11, which reduces the mean drift by 54, 56 and 50 percent. The offline models pi-3 and VGGT-Omega stay near 1.02."></a>
     <figcaption class="cap"><b>Online 3D point tracking with WASO.</b> Left: WASO (Track-On-R with MoGe-3 depth) causally
     tracking static anchors (blue) and query points, shown with the estimated camera poses; query trajectories are
     coloured by clip time. Right: depth scale per frame relative to frame 0 on static points, TAPVid-3D minival; the
     legend gives by how much WASO reduces the mean drift over the clip.</figcaption>
   </figure>
-  <section class="panel abstract" id="abstract"><h2>Abstract</h2><p>While recent years have shown the emergence of strong, offline 3D Tracking-Any-Point (TAP) methods, real-world applications such as robotics require causal, online estimation. Currently, the literature lacks a proper analysis of online 3D TAP performance. To close this gap, we perform a detailed evaluation to answer what it costs to track in 3D strictly online, using only frames up to the current one. Lifting an online 2D tracker with a monocular depth model serves as a natural causal baseline, and our oracle analysis on TAPVid-3D reveals that its error is dominated by depth. Specifically, we decompose depth error into a per-frame scale that drifts over the clip across all tested online depth models while remaining constant for offline ones. To resolve this, we propose a training-free, model-agnostic approach: World Anchored Scale Optimization (WASO). WASO tracks a sparse grid of anchor points alongside queries, registers them causally against a static map via PnP with RANSAC, and computes the median log-ratio between map and predicted depths to rescale each new frame. WASO raises the lifted baseline by up to 6 AJ points on TAPVid-3D minival, making a fully online system competitive with the best offline methods on both minival and full splits. Because it operates purely on scale, our registration also enhances video-depth consistency and camera pose estimation for the underlying depth models.</p></section>
+  <h2>Abstract</h2><p>While recent years have shown the emergence of strong, offline 3D Tracking-Any-Point (TAP) methods, real-world applications such as robotics require causal, online estimation. Currently, the literature lacks a proper analysis of online 3D TAP performance. To close this gap, we perform a detailed evaluation to answer what it costs to track in 3D strictly online, using only frames up to the current one. Lifting an online 2D tracker with a monocular depth model serves as a natural causal baseline, and our oracle analysis on TAPVid-3D reveals that its error is dominated by depth. Specifically, we decompose depth error into a per-frame scale that drifts over the clip across all tested online depth models while remaining constant for offline ones. To resolve this, we propose a training-free, model-agnostic approach: World Anchored Scale Optimization (WASO). WASO tracks a sparse grid of anchor points alongside queries, registers them causally against a static map via PnP with RANSAC, and computes the median log-ratio between map and predicted depths to rescale each new frame. WASO raises the lifted baseline by up to 6 AJ points on TAPVid-3D minival, making a fully online system competitive with the best offline methods on both minival and full splits. Because it operates purely on scale, our registration also enhances video-depth consistency and camera pose estimation for the underlying depth models.</p></section>
 
   <section class="panel" id="gains">
     <h2>What WASO gains</h2>
